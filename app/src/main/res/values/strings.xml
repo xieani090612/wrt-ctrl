@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WRT 代理控制</string>
+    <string name="tile_label">R6S 代理</string>
+</resources>
