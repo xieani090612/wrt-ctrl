@@ -25,7 +25,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var b: ActivityMainBinding
     private val api by lazy { Api(this) }
 
-    private val groupAdapter = GroupAdapter { group, node ->
+    private val groupAdapter = GroupAdapter(
+        onSelect = { group, node ->
         lifecycleScope.launch {
             b.progress.visibility = View.VISIBLE
             val ok = api.select(group, node)
@@ -33,7 +34,9 @@ class MainActivity : AppCompatActivity() {
             toast(if (ok) "已切换到 $node" else "切换失败")
             refresh()
         }
-    }
+    },
+        onTestSpeed = { group -> testSpeed(group) }
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -119,6 +122,28 @@ class MainActivity : AppCompatActivity() {
                 }
             )
             refresh()
+        }
+    }
+
+    /** 测试某组全部节点延迟 */
+    private fun testSpeed(group: String) {
+        lifecycleScope.launch {
+            groupAdapter.setTesting(group, true)
+            toast("正在测试 ${group} 的节点…")
+            val res = api.testAllDelays(group)
+            groupAdapter.setTesting(group, false)
+            if (res == null) {
+                toast("测速失败，检查 R6S 连接")
+                return@launch
+            }
+            groupAdapter.setDelays(group, res.delays)
+            val ok = res.delays.values.count { it > 0 }
+            val total = res.delays.size
+            val best = res.delays.values.filter { it > 0 }.minOrNull()
+            toast(
+                if (best != null) "$ok/$total 可用，最快 ${best}ms"
+                else "全部节点超时"
+            )
         }
     }
 
