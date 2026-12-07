@@ -51,3 +51,17 @@ data class ProxyGroup(
         }
     }
 }
+
+
+/** 延迟测试结果：节点名 → 毫秒（-1 表示超时/失败） */
+data class DelayResult(val delays: Map<String, Int>) {
+    companion object {
+        fun parse(o: JSONObject): DelayResult {
+            val m = mutableMapOf<String, Int>()
+            o.optJSONObject("delays")?.let { d ->
+                d.keys().forEach { k -> m[k] = d.optInt(k, -1) }
+            }
+            return DelayResult(m)
+        }
+    }
+}
