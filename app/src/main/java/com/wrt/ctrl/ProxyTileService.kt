@@ -1,11 +1,11 @@
 package com.wrt.ctrl
 
-import android.content.Intent
-import android.graphics.drawable.Icon
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.widget.Toast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,7 +13,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /**
- * 控制中心磁贴：一键开关代理（切换 rule / direct 模式）
+ * 控制中心磁贴：一键开关代理（rule ↔ direct）
  */
 class ProxyTileService : TileService() {
 
@@ -29,24 +29,26 @@ class ProxyTileService : TileService() {
         super.onClick()
         val tile = qsTile ?: return
         tile.state = Tile.STATE_UNAVAILABLE
+        setLabel(tile, "切换中…")
         tile.updateTile()
+
         scope.launch {
             val st = api.status()
             if (st == null) {
-                showMessage("连接失败，请检查 R6S 地址")
+                toast("连接失败，检查 R6S 地址")
                 refreshTile()
                 return@launch
             }
-            // 当前是 direct → 开代理(rule)；否则 → 关代理(direct)
             val target = if (st.mode == "direct") "rule" else "direct"
             val ok = api.setMode(target)
-            showMessage(
-                if (ok) {
-                    if (target == "rule") "代理已开启" else "代理已关闭"
-                } else "切换失败"
+            toast(
+                when {
+                    !ok -> "切换失败"
+                    target == "rule" -> "代理已开启"
+                    else -> "代理已关闭"
+                }
             )
-            // 等 GUI 模式切换完成再刷新
-            Handler(Looper.getMainLooper()).postDelayed({ refreshTile() }, 600)
+            Handler(Looper.getMainLooper()).postDelayed({ refreshTile() }, 700)
         }
     }
 
@@ -57,39 +59,51 @@ class ProxyTileService : TileService() {
             when {
                 st == null -> {
                     tile.state = Tile.STATE_UNAVAILABLE
-                    tile.label = "R6S 离线"
-                    tile.subtitle = "无法连接"
+                    setLabel(tile, "R6S 离线")
+                    setSubtitle(tile, "无法连接")
                 }
                 st.mode == "rule" -> {
                     tile.state = Tile.STATE_ACTIVE
-                    tile.label = "代理 开"
-                    tile.subtitle = st.groups.values.firstOrNull() ?: "规则模式"
-                }
-                st.mode == "direct" -> {
-                    tile.state = Tile.STATE_INACTIVE
-                    tile.label = "代理 关"
-                    tile.subtitle = "直连模式"
+                    setLabel(tile, "代理 开")
+                    setSubtitle(tile, st.groups.values.firstOrNull() ?: "规则模式")
                 }
                 st.mode == "global" -> {
                     tile.state = Tile.STATE_ACTIVE
-                    tile.label = "代理 全局"
-                    tile.subtitle = st.groups.values.firstOrNull() ?: "全局代理"
+                    setLabel(tile, "代理 全局")
+                    setSubtitle(tile, st.groups.values.firstOrNull() ?: "全局代理")
+                }
+                st.mode == "direct" -> {
+                    tile.state = Tile.STATE_INACTIVE
+                    setLabel(tile, "代理 关")
+                    setSubtitle(tile, "直连模式")
                 }
                 else -> {
                     tile.state = Tile.STATE_INACTIVE
-                    tile.label = "代理"
+                    setLabel(tile, "代理")
+                    setSubtitle(tile, "")
                 }
             }
             tile.updateTile()
         }
     }
 
-    private fun showMessage(msg: String) {
-        // 用 Toast 在磁贴点击时提示
+    private fun setLabel(tile: Tile?, text: String) {
+        if (tile == null) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            tile.label = text
+        }
+    }
+
+    private fun setSubtitle(tile: Tile?, text: String) {
+        if (tile == null) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            tile.subtitle = text
+        }
+    }
+
+    private fun toast(msg: String) {
         Handler(Looper.getMainLooper()).post {
-            android.widget.Toast.makeText(
-                applicationContext, msg, android.widget.Toast.LENGTH_SHORT
-            ).show()
+            Toast.makeText(applicationContext, msg, Toast.LENGTH_SHORT).show()
         }
     }
 
