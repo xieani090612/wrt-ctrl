@@ -42,10 +42,21 @@
                 android:id="@+id/tvCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginEnd="10dp"
                 android:text="0"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
+
+            <!-- 测速按钮 -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSpeed"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:contentDescription="测试延迟"
+                app:icon="@drawable/ic_speed"
+                app:iconSize="20dp"
+                app:iconTint="@color/brand" />
         </LinearLayout>
 
         <TextView
