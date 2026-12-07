@@ -52,6 +52,20 @@ class Api(private val ctx: Context) {
         }
     }
 
+    /** 测试某代理组下所有节点延迟 */
+    suspend fun testAllDelays(group: String): DelayResult? = withContext(Dispatchers.IO) {
+        val g = URLEncoder.encode(group, "UTF-8")
+        request("/delay?group=$g")?.let {
+            try { DelayResult.parse(it) } catch (e: Exception) { null }
+        }
+    }
+
+    /** 测试单个节点延迟 */
+    suspend fun testOneDelay(name: String): Int = withContext(Dispatchers.IO) {
+        val n = URLEncoder.encode(name, "UTF-8")
+        request("/delayone?name=$n")?.optInt("delay", -1) ?: -1
+    }
+
     suspend fun setMode(mode: String): Boolean = withContext(Dispatchers.IO) {
         request("/mode?value=$mode", "POST")?.optBoolean("ok") ?: false
     }
