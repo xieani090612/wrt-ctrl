@@ -26,6 +26,13 @@ object Prefs {
             .edit().putString(KEY_PORT, p.trim()).apply()
     }
 
+    /** 给界面显示用的 "host:port" */
+    fun displayHost(ctx: Context): String {
+        val h = getHost(ctx)
+        val p = getPort(ctx)
+        return if (p == "80") h else "$h:$p"
+    }
+
     fun baseUrl(ctx: Context): String {
         val h = getHost(ctx)
         val p = getPort(ctx)
