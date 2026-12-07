@@ -5,4 +5,7 @@
     <color name="brand_container">#1B3A1D</color>
     <color name="on_brand_container">#A5D6A7</color>
     <color name="text_secondary">#A8ADB3</color>
+    <color name="delay_good">#81C784</color>
+    <color name="delay_mid">#FFB74D</color>
+    <color name="delay_bad">#EF9A9A</color>
 </resources>

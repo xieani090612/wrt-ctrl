@@ -5,9 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
-    android:clickable="true"
-    android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
     app:cardCornerRadius="14dp"
     app:cardElevation="1dp"
     app:cardBackgroundColor="?attr/colorSurfaceVariant"
@@ -17,14 +14,22 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp">
 
+        <!-- 头部：组名 + 节点数 + 测速 + 展开箭头 -->
         <LinearLayout
+            android:id="@+id/header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:baselineAligned="false"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
 
             <TextView
                 android:id="@+id/tvGroup"
@@ -42,12 +47,11 @@
                 android:id="@+id/tvCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
+                android:layout_marginEnd="6dp"
                 android:text="0"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
-            <!-- 测速按钮 -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSpeed"
                 style="@style/Widget.Material3.Button.IconButton"
@@ -55,19 +59,37 @@
                 android:layout_height="36dp"
                 android:contentDescription="测试延迟"
                 app:icon="@drawable/ic_speed"
-                app:iconSize="20dp"
+                app:iconSize="19dp"
                 app:iconTint="@color/brand" />
+
+            <ImageView
+                android:id="@+id/ivExpand"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="展开"
+                android:src="@drawable/ic_expand_more"
+                app:tint="@color/text_secondary" />
         </LinearLayout>
 
+        <!-- 当前选中节点 -->
         <TextView
             android:id="@+id/tvNow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="—"
             android:textColor="@color/brand"
             android:textSize="13sp" />
+
+        <!-- 展开后的节点列表容器 -->
+        <LinearLayout
+            android:id="@+id/nodeContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

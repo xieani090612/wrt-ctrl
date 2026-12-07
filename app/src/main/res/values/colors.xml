@@ -7,4 +7,7 @@
     <color name="text_secondary">#5F6368</color>
     <color name="bg_page_light">#F7F9F7</color>
     <color name="ic_launcher_bg">#2E7D32</color>
+    <color name="delay_good">#2E7D32</color>
+    <color name="delay_mid">#EF6C00</color>
+    <color name="delay_bad">#C62828</color>
 </resources>
