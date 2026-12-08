@@ -10,7 +10,7 @@ object Prefs {
 
     fun getHost(ctx: Context): String =
         PreferenceManager.getDefaultSharedPreferences(ctx)
-            .getString(KEY_HOST, "192.168.10.100") ?: "192.168.10.100"
+            .getString(KEY_HOST, "192.168.10.1") ?: "192.168.10.1"
 
     fun getPort(ctx: Context): String =
         PreferenceManager.getDefaultSharedPreferences(ctx)

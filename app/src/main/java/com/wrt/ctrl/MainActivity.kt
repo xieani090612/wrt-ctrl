@@ -213,7 +213,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(24), dp(12), dp(24), 0)
         }
         val etHost = EditText(this).apply {
-            hint = "R6S 地址（如 192.168.10.100）"
+            hint = "R6S 地址（如 192.168.10.1）"
             inputType = InputType.TYPE_CLASS_TEXT or
                     InputType.TYPE_TEXT_VARIATION_URI
             setText(Prefs.getHost(this@MainActivity))
