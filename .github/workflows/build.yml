@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,3 +35,15 @@ jobs:
           name: wrt-ctrl-debug
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
+
+      - name: Publish to GitHub Release
+        run: |
+          APK_PATH=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          echo "APK: $APK_PATH"
+          TAG="v$(date +%Y%m%d.%H%M%S)"
+          gh release create "$TAG" "$APK_PATH" \
+            --repo ${{ github.repository }} \
+            --title "WrtCtrl $TAG" \
+            --notes "Debug APK build from ${{ github.sha }}" || echo "release skipped"
+        env:
+          GH_TOKEN: ${{ github.token }}
