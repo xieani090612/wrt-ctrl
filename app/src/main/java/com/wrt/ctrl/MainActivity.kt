@@ -23,6 +23,8 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
 
     private lateinit var b: ActivityMainBinding
+    private var rulesetActive: String = "strict"
+    private var rulesetItems: List<RulesetItem> = emptyList()
     private val api by lazy { Api(this) }
 
     private val groupAdapter = GroupAdapter(
@@ -53,6 +55,7 @@ class MainActivity : AppCompatActivity() {
         b.btnRule.setOnClickListener { setMode("rule") }
         b.btnDirect.setOnClickListener { setMode("direct") }
         b.btnGlobal.setOnClickListener { setMode("global") }
+        b.btnRuleset.setOnClickListener { showRulesetPicker() }
 
         refresh()
     }
@@ -175,6 +178,13 @@ class MainActivity : AppCompatActivity() {
             b.tvSummary.text = Prefs.displayHost(this@MainActivity)
             highlightMode(st.mode)
 
+            api.rulesets()?.let { rs ->
+                rulesetActive = rs.active
+                rulesetItems = rs.items
+                val cur = rs.items.firstOrNull { it.id == rs.active }?.name ?: rs.active
+                b.btnRuleset.text = "分流域：$cur"
+            }
+
             val groups = api.groups() ?: emptyList()
             if (groups.isEmpty()) {
                 b.recycler.visibility = View.GONE
@@ -186,6 +196,33 @@ class MainActivity : AppCompatActivity() {
                 groupAdapter.submit(groups)
             }
             b.progress.visibility = View.GONE
+        }
+    }
+
+    private fun showRulesetPicker() {
+        if (rulesetItems.isEmpty()) {
+            toast("还没拿到分流域列表")
+            return
+        }
+        val names = rulesetItems.map { it.name }.toTypedArray()
+        val idx = rulesetItems.indexOfFirst { it.id == rulesetActive }.coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle("选择分流域")
+            .setSingleChoiceItems(names, idx) { d, which ->
+                d.dismiss()
+                applyRuleset(rulesetItems[which].id)
+            }
+            .setNegativeButton("取消", null)
+            .show()
+    }
+
+    private fun applyRuleset(id: String) {
+        lifecycleScope.launch {
+            b.progress.visibility = View.VISIBLE
+            val ok = api.setRuleset(id)
+            b.progress.visibility = View.GONE
+            toast(if (ok) "已切换分流域" else "切换失败")
+            refresh()
         }
     }
 

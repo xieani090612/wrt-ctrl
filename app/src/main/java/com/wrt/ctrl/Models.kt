@@ -1,5 +1,6 @@
 package com.wrt.ctrl
 
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** /status 响应 */
@@ -62,6 +63,23 @@ data class DelayResult(val delays: Map<String, Int>) {
                 d.keys().forEach { k -> m[k] = d.optInt(k, -1) }
             }
             return DelayResult(m)
+        }
+    }
+}
+
+/** 分流域选项 */
+data class RulesetItem(val id: String, val name: String)
+
+/** /rulesets 响应 */
+data class Rulesets(val active: String, val items: List<RulesetItem>) {
+    companion object {
+        fun parse(o: JSONObject): Rulesets {
+            val arr = o.optJSONArray("items") ?: JSONArray()
+            val list = (0 until arr.length()).map { i ->
+                val it = arr.optJSONObject(i)
+                RulesetItem(it?.optString("id") ?: "", it?.optString("name") ?: "")
+            }
+            return Rulesets(o.optString("active"), list)
         }
     }
 }

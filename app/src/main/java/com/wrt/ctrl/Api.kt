@@ -75,4 +75,17 @@ class Api(private val ctx: Context) {
         val n = URLEncoder.encode(name, "UTF-8")
         request("/select?group=$g&name=$n", "POST")?.optBoolean("ok") ?: false
     }
+
+    /** 分流域列表 */
+    suspend fun rulesets(): Rulesets? = withContext(Dispatchers.IO) {
+        request("/rulesets")?.let {
+            try { Rulesets.parse(it) } catch (e: Exception) { null }
+        }
+    }
+
+    /** 切换分流域（strict / full） */
+    suspend fun setRuleset(id: String): Boolean = withContext(Dispatchers.IO) {
+        val n = URLEncoder.encode(id, "UTF-8")
+        request("/ruleset?name=$n", "POST")?.optBoolean("ok") ?: false
+    }
 }
